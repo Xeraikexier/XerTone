@@ -56,6 +56,8 @@ class ToneMapBot(Star):
             if not isinstance(data, dict):
                 return {}
             return {str(key): str(value) for key, value in data.items() if value}
+        # 配置里如果存的是字面量 \n（反斜杠+n），先还原成真换行再拆。
+        text = text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r\n", "\n")
         # 纯文本格式：一行一条，QQ号 + 空格 / 竖线 / 冒号 + 描述。
         result: dict[str, str] = {}
         for line in text.splitlines():
@@ -90,4 +92,4 @@ class ToneMapBot(Star):
             logger.debug("语气注入：%s 已存在，跳过重复追加", sid)
             return
         req.system_prompt = f"{prompt}{addition}"
-        logger.info("检测到用户 %s，已注入语气：%s", sid, text[:40])
+        logger.info("检测到用户 %s，已注入语气：%s", sid, text)
