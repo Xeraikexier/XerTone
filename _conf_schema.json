@@ -15,9 +15,21 @@
       },
       "tones": {
         "description": "语气映射",
-        "type": "string",
-        "hint": "一行一条，格式 QQ号 + [描述]。例如：\n123456789 + [说话温柔一点，多关心他]\n987654321 + [用正式的语气对待]",
-        "default": ""
+        "type": "list",
+        "hint": "点“添加更多”依次新增：QQ号 + 语气描述",
+        "default": [],
+        "items": {
+          "sid": {
+            "description": "QQ号",
+            "type": "string",
+            "default": ""
+          },
+          "desc": {
+            "description": "语气描述",
+            "type": "string",
+            "default": ""
+          }
+        }
       }
     }
   }

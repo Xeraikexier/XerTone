@@ -42,6 +42,16 @@ class ToneMapBot(Star):
 
     def tones(self) -> dict[str, str]:
         raw = self._section().get("tones")
+        if isinstance(raw, list):
+            result: dict[str, str] = {}
+            for row in raw:
+                if not isinstance(row, dict):
+                    continue
+                sid = str(row.get("sid") or row.get("qq") or "").strip()
+                desc = str(row.get("desc") or row.get("text") or "").strip()
+                if sid and desc:
+                    result[sid] = desc
+            return result
         if isinstance(raw, dict):
             return {str(key): str(value) for key, value in raw.items() if value}
         text = str(raw or "").strip()
