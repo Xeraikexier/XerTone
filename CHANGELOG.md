@@ -1,5 +1,11 @@
 # Changelog
 
+## Xver 1.0.10 - 2026-12-03
+
+### Changed
+
+- 除了 system_prompt，还会往 `req.contexts` 末尾补一条 system 消息（带 `【语气规则:QQ】` 标记，避免重复），提高模型对语气要求的权重。
+
 ## Xver 1.0.9 - 2026-12-03
 
 ### Fixed
