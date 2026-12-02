@@ -16,19 +16,11 @@
       "tones": {
         "description": "语气映射",
         "type": "list",
-        "hint": "点“添加更多”依次新增：QQ号 + 语气描述",
+        "hint": "每条填「QQ号 + [语气描述]」，点“添加更多”逐条新增",
         "default": [],
         "items": {
-          "sid": {
-            "description": "QQ号",
-            "type": "string",
-            "default": ""
-          },
-          "desc": {
-            "description": "语气描述",
-            "type": "string",
-            "default": ""
-          }
+          "type": "string",
+          "description": "QQ号 + [语气描述]"
         }
       }
     }

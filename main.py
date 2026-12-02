@@ -45,10 +45,11 @@ class ToneMapBot(Star):
         if isinstance(raw, list):
             result: dict[str, str] = {}
             for row in raw:
-                if not isinstance(row, dict):
-                    continue
-                sid = str(row.get("sid") or row.get("qq") or "").strip()
-                desc = str(row.get("desc") or row.get("text") or "").strip()
+                if isinstance(row, dict):
+                    sid = str(row.get("sid") or row.get("qq") or "").strip()
+                    desc = str(row.get("desc") or row.get("text") or "").strip()
+                else:
+                    sid, desc = self._parse_line(str(row or ""))
                 if sid and desc:
                     result[sid] = desc
             return result
@@ -71,22 +72,25 @@ class ToneMapBot(Star):
         # 纯文本格式：一行一条，QQ号 + 空格 / 竖线 / 冒号 + 描述。
         result: dict[str, str] = {}
         for line in text.splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            # 允许 “QQ号 描述”“QQ号 + [描述]”“QQ号：描述” 等写法。
-            match = re.match(r"^(\d{5,15})(.*)$", line)
-            if not match:
-                continue
-            sid = match.group(1)
-            rest = match.group(2).strip()
-            rest = rest.lstrip("+＋|｜:：-— \t").strip()
-            if rest.startswith(("[", "【", "(", "（")) and rest.endswith(("]", "】", ")", "）")):
-                rest = rest[1:-1].strip()
-            if not rest:
-                continue
-            result[sid] = rest
+            sid, desc = self._parse_line(line)
+            if sid and desc:
+                result[sid] = desc
         return result
+
+    @staticmethod
+    def _parse_line(line: str) -> tuple[str, str]:
+        """解析一条「QQ号 + [描述]」文本。"""
+
+        line = line.strip()
+        if not line or line.startswith("#"):
+            return "", ""
+        match = re.match(r"^(\d{5,15})(.*)$", line)
+        if not match:
+            return "", ""
+        desc = match.group(2).strip().lstrip("+＋|｜:：-— \t").strip()
+        if desc.startswith(("[", "【", "(", "（")) and desc.endswith(("]", "】", ")", "）")):
+            desc = desc[1:-1].strip()
+        return match.group(1), desc
 
     # ------------------------------------------------------------ LLM 注入
 
