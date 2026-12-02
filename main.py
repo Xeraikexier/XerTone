@@ -56,11 +56,15 @@ class ToneMapBot(Star):
                     desc = str(row.get("desc") or row.get("text") or "").strip()
                 else:
                     sid, desc = self._parse_line(str(row or ""))
-                if sid and desc:
+                if sid and desc and re.fullmatch(r"\d{5,15}", sid):
                     result[sid] = desc
             return result
         if isinstance(raw, dict):
-            return {str(key): str(value) for key, value in raw.items() if value}
+            return {
+                str(key).strip(): str(value)
+                for key, value in raw.items()
+                if value and re.fullmatch(r"\d{5,15}", str(key).strip())
+            }
         text = str(raw or "").strip()
         if not text:
             return {}
@@ -104,8 +108,10 @@ class ToneMapBot(Star):
     async def inject(self, event: AstrMessageEvent, req: Any) -> None:
         if not self.enabled():
             return
-        sid = str(event.get_sender_id() or "")
+        raw_sid = str(event.get_sender_id() or "")
+        sid = re.sub(r"\D", "", raw_sid)
         if not sid:
+            logger.warning("语气注入：拿到的发送者 ID 无效（%r），已跳过", raw_sid)
             return
         text = self.tones().get(sid)
         if not text:
