@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from astrbot.api import AstrBotConfig, logger
@@ -40,14 +41,26 @@ class ToneMapBot(Star):
         text = str(raw or "").strip()
         if not text:
             return {}
-        try:
-            data = json.loads(text)
-        except ValueError:
-            logger.warning("语气配置不是合法 JSON，已忽略")
-            return {}
-        if not isinstance(data, dict):
-            return {}
-        return {str(key): str(value) for key, value in data.items() if value}
+        if text.startswith("{"):
+            try:
+                data = json.loads(text)
+            except ValueError:
+                logger.warning("语气配置不是合法 JSON，已忽略")
+                return {}
+            if not isinstance(data, dict):
+                return {}
+            return {str(key): str(value) for key, value in data.items() if value}
+        # 纯文本格式：一行一条，QQ号 + 空格 / 竖线 / 冒号 + 描述。
+        result: dict[str, str] = {}
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            match = re.match(r"^(\d{5,15})\s*[|｜:：\s]\s*(.+)$", line)
+            if not match:
+                continue
+            result[match.group(1)] = match.group(2).strip()
+        return result
 
     # ------------------------------------------------------------ LLM 注入
 
