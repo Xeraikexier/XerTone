@@ -1,0 +1,71 @@
+"""XerTone：按 QQ 号给 LLM 对话追加语气提示词（纯配置，无指令）。"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from astrbot.api import AstrBotConfig, logger
+from astrbot.api.event import AstrMessageEvent, filter
+from astrbot.api.star import Context, Star, register
+
+
+@register(
+    "astrbot_plugin_xer_tonemap",
+    "Xeraikexier",
+    "按 QQ 号给 LLM 对话追加语气提示词",
+    "1.0.0",
+)
+class ToneMapBot(Star):
+    def __init__(self, context: Context, config: AstrBotConfig) -> None:
+        super().__init__(context)
+        self.config = config
+
+    # ------------------------------------------------------------ 配置
+
+    def _section(self) -> dict[str, Any]:
+        value = self.config.get("base")
+        return value if isinstance(value, dict) else {}
+
+    def enabled(self) -> bool:
+        return bool(self._section().get("enabled", True))
+
+    def prefix(self) -> str:
+        return str(self._section().get("prefix") or "【对这位用户的语气要求】")
+
+    def tones(self) -> dict[str, str]:
+        raw = self._section().get("tones")
+        if isinstance(raw, dict):
+            return {str(key): str(value) for key, value in raw.items() if value}
+        text = str(raw or "").strip()
+        if not text:
+            return {}
+        try:
+            data = json.loads(text)
+        except ValueError:
+            logger.warning("语气配置不是合法 JSON，已忽略")
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        return {str(key): str(value) for key, value in data.items() if value}
+
+    # ------------------------------------------------------------ LLM 注入
+
+    @filter.on_llm_request()
+    async def inject(self, event: AstrMessageEvent, req: Any) -> None:
+        if not self.enabled():
+            return
+        sid = str(event.get_sender_id() or "")
+        if not sid:
+            return
+        text = self.tones().get(sid)
+        if not text:
+            return
+        prompt = getattr(req, "system_prompt", None)
+        if prompt is None:
+            return
+        addition = f"\n\n{self.prefix()}{text}"
+        if addition.strip() in str(prompt):
+            return
+        req.system_prompt = f"{prompt}{addition}"
+        logger.debug("为 %s 注入语气提示", sid)

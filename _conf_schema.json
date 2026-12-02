@@ -1,0 +1,24 @@
+{
+  "base": {
+    "description": "基础设置",
+    "type": "object",
+    "items": {
+      "enabled": {
+        "description": "总开关",
+        "type": "bool",
+        "default": true
+      },
+      "prefix": {
+        "description": "追加内容的前缀",
+        "type": "string",
+        "default": "【对这位用户的语气要求】"
+      },
+      "tones": {
+        "description": "语气映射（JSON）",
+        "type": "string",
+        "hint": "格式：{\"QQ号\": \"描述\"}，例如 {\"123456789\": \"说话温柔一点，多关心他\"}",
+        "default": "{}"
+      }
+    }
+  }
+}

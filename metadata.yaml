@@ -1,0 +1,11 @@
+name: astrbot_plugin_xer_tonemap
+display_name: XerTone · 语气映射
+desc: 按 QQ 号给 LLM 对话追加语气提示词，纯配置、无指令。
+short_desc: 按用户 sid 注入语气提示词
+version: 1.0.1
+author: Xeraikexier
+repo: https://github.com/Xeraikexier/XerTone
+astrbot_version: ">=4.17,<5"
+help: |
+  本插件没有指令。在插件配置里填写「语气映射」JSON：
+  {"QQ号": "对这个人说话的语气描述"}
