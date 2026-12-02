@@ -64,10 +64,18 @@ class ToneMapBot(Star):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            match = re.match(r"^(\d{5,15})\s*[|｜:：\s]\s*(.+)$", line)
+            # 允许 “QQ号 描述”“QQ号 + [描述]”“QQ号：描述” 等写法。
+            match = re.match(r"^(\d{5,15})(.*)$", line)
             if not match:
                 continue
-            result[match.group(1)] = match.group(2).strip()
+            sid = match.group(1)
+            rest = match.group(2).strip()
+            rest = rest.lstrip("+＋|｜:：-— \t").strip()
+            if rest.startswith(("[", "【", "(", "（")) and rest.endswith(("]", "】", ")", "）")):
+                rest = rest[1:-1].strip()
+            if not rest:
+                continue
+            result[sid] = rest
         return result
 
     # ------------------------------------------------------------ LLM 注入
