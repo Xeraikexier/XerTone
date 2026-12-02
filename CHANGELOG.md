@@ -1,5 +1,11 @@
 # Changelog
 
+## Xver 1.0.11 - 2026-12-03
+
+### Fixed
+
+- 撤回往 `req.contexts` 追加 system 消息的方案：那条消息会被写进对话历史，导致旧描述永久残留、改了配置也不生效。现在只改 `system_prompt`，不再污染历史。
+
 ## Xver 1.0.10 - 2026-12-03
 
 ### Changed

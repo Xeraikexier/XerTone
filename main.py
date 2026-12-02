@@ -126,19 +126,4 @@ class ToneMapBot(Star):
             logger.debug("语气注入：%s 已存在，跳过重复追加", sid)
             return
         req.system_prompt = f"{prompt}{addition}"
-        # 部分模型对 system_prompt 末尾的指令不敏感，再往对话消息末尾补一条 system。
-        contexts = getattr(req, "contexts", None)
-        if isinstance(contexts, list):
-            marker = f"【语气规则:{sid}】"
-            exists = any(
-                isinstance(row, dict) and marker in str(row.get("content") or "")
-                for row in contexts
-            )
-            if not exists:
-                contexts.append(
-                    {
-                        "role": "system",
-                        "content": f"{marker}{self.prefix()}\n{text}\n{self.suffix()}",
-                    },
-                )
         logger.info("检测到用户 %s，已注入语气：%s", sid, text)
