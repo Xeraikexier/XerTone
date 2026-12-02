@@ -121,7 +121,17 @@ class ToneMapBot(Star):
         if prompt is None:
             logger.warning("语气注入：%s 命中，但 req 没有 system_prompt", sid)
             return
-        addition = f"\n\n{self.prefix()}\n{text}\n{self.suffix()}"
+        nickname = ""
+        try:
+            nickname = str(event.get_sender_name() or "")
+        except Exception:
+            nickname = ""
+        who = f"当前发言者：{nickname}（QQ {sid}）" if nickname else f"当前发言者：QQ {sid}"
+        addition = (
+            f"\n\n{self.prefix()}\n{who}。\n{text}\n"
+            f"以上规则只针对这位发言者；回复他时不要把他和群里其他人的话混在一起。\n"
+            f"{self.suffix()}"
+        )
         if addition.strip() in str(prompt):
             logger.debug("语气注入：%s 已存在，跳过重复追加", sid)
             return
