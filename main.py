@@ -21,6 +21,12 @@ class ToneMapBot(Star):
     def __init__(self, context: Context, config: AstrBotConfig) -> None:
         super().__init__(context)
         self.config = config
+        tones = self.tones()
+        logger.info(
+            "XerTone 已加载，语气映射 %d 条：%s",
+            len(tones),
+            "、".join(tones) or "无",
+        )
 
     # ------------------------------------------------------------ 配置
 
@@ -73,12 +79,15 @@ class ToneMapBot(Star):
             return
         text = self.tones().get(sid)
         if not text:
+            logger.debug("语气注入：%s 没有配置，跳过", sid)
             return
         prompt = getattr(req, "system_prompt", None)
         if prompt is None:
+            logger.warning("语气注入：%s 命中，但 req 没有 system_prompt", sid)
             return
         addition = f"\n\n{self.prefix()}{text}"
         if addition.strip() in str(prompt):
+            logger.debug("语气注入：%s 已存在，跳过重复追加", sid)
             return
         req.system_prompt = f"{prompt}{addition}"
-        logger.debug("为 %s 注入语气提示", sid)
+        logger.info("检测到用户 %s，已注入语气：%s", sid, text[:40])
