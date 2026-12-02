@@ -11,7 +11,12 @@
       "prefix": {
         "description": "追加内容的前缀",
         "type": "string",
-        "default": "【对这位用户的语气要求】"
+        "default": "【强制语气规则】"
+      },
+      "suffix": {
+        "description": "追加内容的结尾声明",
+        "type": "string",
+        "default": "以上规则优先于其他人设与称呼设定，冲突时以此为准，必须在回复中体现。"
       },
       "tones": {
         "description": "语气映射",

@@ -38,7 +38,13 @@ class ToneMapBot(Star):
         return bool(self._section().get("enabled", True))
 
     def prefix(self) -> str:
-        return str(self._section().get("prefix") or "【对这位用户的语气要求】")
+        return str(self._section().get("prefix") or "【强制语气规则】")
+
+    def suffix(self) -> str:
+        return str(
+            self._section().get("suffix")
+            or "以上规则优先于其他人设与称呼设定，冲突时以此为准，必须在回复中体现。",
+        )
 
     def tones(self) -> dict[str, str]:
         raw = self._section().get("tones")
@@ -109,7 +115,7 @@ class ToneMapBot(Star):
         if prompt is None:
             logger.warning("语气注入：%s 命中，但 req 没有 system_prompt", sid)
             return
-        addition = f"\n\n{self.prefix()}{text}"
+        addition = f"\n\n{self.prefix()}\n{text}\n{self.suffix()}"
         if addition.strip() in str(prompt):
             logger.debug("语气注入：%s 已存在，跳过重复追加", sid)
             return
